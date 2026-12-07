@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+
+        <h1>
+            👨‍💼 Admin Dashboard
+        </h1>
+
+        <p class="text-muted">
+            Welcome,
+            <strong>{{ current_user.full_name }}</strong>
+            <br>
+            Manage users, uploads and security reports.
+        </p>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="row">
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow border-0 stats-card">
+
+                <div class="card-body">
+
+                    <h5 class="text-primary">
+                        👥 Total Users
+                    </h5>
+
+                    <h1 class="fw-bold">
+                        {{ total_users }}
+                    </h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow border-0 stats-card">
+
+                <div class="card-body">
+
+                    <h5 class="text-warning">
+                        📁 Total Files
+                    </h5>
+
+                    <h1 class="fw-bold text-warning">
+                        {{ total_files }}
+                    </h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow border-0 stats-card">
+
+                <div class="card-body">
+
+                    <h5 class="text-danger">
+                        ⚠ Suspicious Files
+                    </h5>
+
+                    <h1 class="fw-bold text-danger">
+                        {{ suspicious_files }}
+                    </h1>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Tables -->
+
+    <div class="row">
+
+        <!-- Recent Users -->
+
+        <div class="col-lg-6 mb-4">
+
+            <div class="card shadow">
+
+                <div class="card-header">
+
+                    <h4>Recent Users</h4>
+
+                </div>
+
+                <div class="card-body dashboard-table">
+
+                    <table class="table table-hover">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Name</th>
+
+                                <th>Username</th>
+
+                                <th>Role</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        {% for user in recent_users %}
+
+                            <tr>
+
+                                <td>{{ user.full_name }}</td>
+
+                                <td>{{ user.username }}</td>
+
+                                <td>{{ user.role }}</td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Recent Uploads -->
+
+        <div class="col-lg-6 mb-4">
+
+            <div class="card shadow">
+
+                <div class="card-header">
+
+                    <h4>Recent Uploads</h4>
+
+                </div>
+
+                <div class="card-body dashboard-table">
+
+                    <table class="table table-hover">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Filename</th>
+
+                                <th>User ID</th>
+
+                                <th>Risk</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        {% for file in recent_uploads %}
+
+                            <tr>
+
+                                <td>{{ file.original_filename }}</td>
+
+                                <td>{{ file.user_id }}</td>
+
+                                <td>
+
+                                    {% if file.risk_level == "Safe" %}
+
+                                        <span class="badge bg-success">
+                                            Safe
+                                        </span>
+
+                                    {% elif file.risk_level == "Suspicious" %}
+
+                                        <span class="badge bg-danger">
+                                            Suspicious
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-secondary">
+                                            {{ file.risk_level }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

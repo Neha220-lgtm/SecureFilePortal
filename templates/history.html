@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">
+        Scan History
+    </h2>
+
+    <div class="card shadow border-0">
+
+        <div class="card-body">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Filename</th>
+                        <th>Risk</th>
+                        <th>Status</th>
+                        <th>Uploaded</th>
+                        <th>Analysis</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for upload in uploads %}
+
+                    <tr>
+
+                        <td>{{ upload.id }}</td>
+
+                        <td>{{ upload.original_filename }}</td>
+
+                        <td>
+
+                            {% if upload.risk_level == "Safe" %}
+
+                                <span class="badge bg-success">
+                                    Safe
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+                                    {{ upload.risk_level }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ upload.status }}</td>
+
+                        <td>{{ upload.upload_time.strftime("%d-%m-%Y %H:%M") }}</td>
+
+                        <td>
+
+                            <a
+                                class="btn btn-primary btn-sm"
+                                href="{{ url_for('upload.analysis', upload_id=upload.id) }}">
+
+                                View
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Secure File Portal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body class="bg-light">
+
+<div class="d-flex">
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+        <h2 class="logo">
+
+            Secure Portal
+
+        </h2>
+
+        <hr>
+
+        <a href="{{ url_for('dashboard.dashboard') }}"
+   class="{% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('upload.upload_page') }}"
+   class="{% if request.endpoint == 'upload.upload_page' %}active{% endif %}">
+            <i class="bi bi-upload"></i>
+            Upload File
+        </a>
+
+        <a href="{{ url_for('history.history') }}"
+   class="{% if request.endpoint == 'history.history' %}active{% endif %}">
+            <i class="bi bi-clock-history"></i>
+            Upload History
+        </a>
+
+        <a href="{{ url_for('logs.logs') }}"
+   class="{% if request.endpoint == 'logs.logs' %}active{% endif %}">
+            <i class="bi bi-journal-text"></i>
+            Activity Logs
+        </a>
+
+        <a href="{{ url_for('quarantine.quarantine') }}"
+   class="{% if request.endpoint == 'quarantine.quarantine' %}active{% endif %}">
+            <i class="bi bi-shield-exclamation"></i>
+            Quarantine
+        </a>
+
+        <hr>
+
+{% if current_user.is_authenticated and current_user.role == "Admin" %}
+
+<a href="{{ url_for('admin.dashboard') }}"
+   class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+
+    <i class="bi bi-person-gear"></i>
+
+    Admin Panel
+
+</a>
+
+{% endif %}
+
+{% if current_user.is_authenticated and current_user.role == "Admin" %}
+
+<a href="{{ url_for('admin_users.users') }}"
+   class="{% if request.endpoint == 'admin_users.users' %}active{% endif %}">
+
+    <i class="bi bi-people"></i>
+
+    User Management
+
+</a>
+{% endif %}
+
+{% if current_user.is_authenticated and current_user.role == "Admin" %}
+
+<a href="{{ url_for('admin_files.files') }}"
+   class="{% if request.endpoint == 'admin_files.files' %}active{% endif %}">
+
+    <i class="bi bi-folder2-open"></i>
+
+    File Management
+
+</a>
+
+{% endif %}
+
+
+
+<a href="{{ url_for('auth.logout') }}">
+
+    <i class="bi bi-box-arrow-right"></i>
+
+    Logout
+
+</a>
+
+    </div>
+
+
+    <!-- Main Content -->
+
+    <div class="content">
+
+        {% with messages = get_flashed_messages() %}
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="alert alert-info mt-3">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+        {% endwith %}
+
+        {% block content %}
+
+        {% endblock %}
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+
+</html>

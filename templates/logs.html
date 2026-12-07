@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">
+
+        Activity Logs
+
+    </h2>
+
+    <div class="card shadow border-0">
+
+        <div class="card-body">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>Date & Time</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for activity in activities %}
+
+                    <tr>
+
+                        <td>{{ activity.id }}</td>
+
+                        <td>
+
+                            {% if activity.action == "Login" %}
+
+                                <span class="badge bg-primary">
+                                    Login
+                                </span>
+
+                            {% elif activity.action == "Logout" %}
+
+                                <span class="badge bg-secondary">
+                                    Logout
+                                </span>
+
+                            {% elif activity.action == "Upload" %}
+
+                                <span class="badge bg-success">
+                                    Upload
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-dark">
+                                    {{ activity.action }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ activity.description }}</td>
+
+                        <td>{{ activity.timestamp.strftime("%d-%m-%Y %H:%M") }}</td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

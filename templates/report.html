@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Scan Report
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-dark text-white">
+            <h2>Scan Report</h2>
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th width="30%">Original File</th>
+                    <td>{{ upload.original_filename }}</td>
+                </tr>
+
+                <tr>
+                    <th>Stored File</th>
+                    <td>{{ upload.stored_filename }}</td>
+                </tr>
+
+                <tr>
+                    <th>SHA256</th>
+                    <td>{{ upload.sha256_hash }}</td>
+                </tr>
+
+                <tr>
+                    <th>File Size</th>
+                    <td>{{ upload.file_size }} Bytes</td>
+                </tr>
+
+                <tr>
+                    <th>MIME Type</th>
+                    <td>{{ upload.mime_type }}</td>
+                </tr>
+
+                <tr>
+                    <th>Status</th>
+                    <td>{{ upload.status }}</td>
+                </tr>
+
+                <tr>
+                    <th>Risk Level</th>
+
+                    <td>
+
+                        {% if upload.risk_level=="Safe" %}
+                            <span class="badge bg-success">
+                                Safe
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger">
+                                Suspicious
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                <tr>
+                    <th>Threat Score</th>
+                    <td>{{ upload.threat_score }}/100</td>
+                </tr>
+
+                <tr>
+                    <th>Scan Details</th>
+                    <td style="white-space: pre-line;">
+                        {{ upload.scan_details }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Uploaded At</th>
+                    <td>{{ upload.upload_time }}</td>
+                </tr>
+
+            </table>
+
+            <div class="mt-4">
+
+    <a
+        href="{{ url_for('upload.download_report', upload_id=upload.id) }}"
+        class="btn btn-success"
+    >
+        Download PDF Report
+    </a>
+
+    <a
+        href="{{ url_for('history.history') }}"
+        class="btn btn-secondary"
+    >
+        Back to History
+    </a>
+
+</div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

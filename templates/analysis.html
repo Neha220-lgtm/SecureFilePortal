@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+<div class="card shadow-lg border-0">
+
+<div class="card-header bg-dark text-white">
+<h2>🛡 File Analysis Report</h2>
+</div>
+
+<div class="card-body">
+
+<table class="table table-bordered align-middle">
+
+<tr>
+<th width="30%">Original File</th>
+<td>{{ upload.original_filename }}</td>
+</tr>
+
+<tr>
+<th>Stored File</th>
+<td>{{ upload.stored_filename }}</td>
+</tr>
+
+<tr>
+<th>SHA-256 Hash</th>
+<td style="word-break: break-all;">
+{{ upload.sha256_hash }}
+</td>
+</tr>
+
+<tr>
+<th>File Size</th>
+<td>{{ upload.file_size }} Bytes</td>
+</tr>
+
+<tr>
+<th>MIME Type</th>
+<td>{{ upload.mime_type }}</td>
+</tr>
+
+<tr>
+<th>Status</th>
+<td>
+<span class="badge bg-primary">
+{{ upload.status }}
+</span>
+</td>
+</tr>
+
+<tr>
+<th>Risk Level</th>
+<td>
+
+{% if upload.risk_level=="Safe" %}
+
+<span class="badge bg-success">
+🟢 Safe
+</span>
+
+{% elif upload.risk_level=="Suspicious" %}
+
+<span class="badge bg-danger">
+🔴 Suspicious
+</span>
+
+{% else %}
+
+<span class="badge bg-secondary">
+{{ upload.risk_level }}
+</span>
+
+{% endif %}
+
+</td>
+</tr>
+
+<tr>
+<th>Threat Score</th>
+<td>
+
+<div class="progress">
+
+{% if upload.risk_level == "Suspicious" %}
+
+<div class="progress-bar bg-danger"
+style="width:{{ upload.threat_score }}%;">
+{{ upload.threat_score }}/100
+</div>
+
+{% elif upload.threat_score >= 30 %}
+
+<div class="progress-bar bg-warning"
+style="width:{{ upload.threat_score }}%;">
+{{ upload.threat_score }}/100
+</div>
+
+{% else %}
+
+<div class="progress-bar bg-success"
+style="width:{{ upload.threat_score }}%;">
+{{ upload.threat_score }}/100
+</div>
+
+{% endif %}
+
+</div>
+
+</td>
+</tr>
+
+
+
+</td>
+</tr>
+
+<tr>
+<th>Scan Details</th>
+<td>{{ upload.scan_details }}</td>
+</tr>
+<tr>
+<th>MITRE ATT&CK</th>
+<td>
+
+{% if upload.mitre_attack %}
+
+<span class="badge bg-danger">
+{{ upload.mitre_attack }}
+</span>
+
+{% else %}
+
+<span class="badge bg-success">
+No MITRE ATT&CK Technique Detected
+</span>
+
+{% endif %}
+
+</td>
+</tr>
+
+<tr>
+<th>Uploaded At</th>
+<td>{{ upload.upload_time.strftime("%d-%m-%Y %H:%M") }}</td>
+</tr>
+
+</table>
+
+<hr>
+
+<h4 class="text-primary">
+🌐 VirusTotal Cloud Scan
+</h4>
+
+<table class="table table-bordered">
+
+<tr>
+<th>Cloud Scan</th>
+<td>
+
+{% if upload.vt_found %}
+
+<span class="badge bg-success">
+Completed
+</span>
+
+{% else %}
+
+<span class="badge bg-secondary">
+Not Available
+</span>
+
+{% endif %}
+
+</td>
+</tr>
+
+<tr>
+<th>Malicious Engines</th>
+<td>{{ upload.vt_malicious }}</td>
+</tr>
+
+<tr>
+<th>Suspicious Engines</th>
+<td>{{ upload.vt_suspicious }}</td>
+</tr>
+
+<tr>
+<th>Undetected</th>
+<td>{{ upload.vt_undetected }}</td>
+</tr>
+
+<tr>
+<th>Harmless</th>
+<td>{{ upload.vt_harmless }}</td>
+</tr>
+
+<tr>
+<th>Detection Ratio</th>
+<td>
+
+{{ upload.vt_malicious + upload.vt_suspicious }}
+/
+{{ upload.vt_malicious + upload.vt_suspicious + upload.vt_undetected + upload.vt_harmless }}
+
+</td>
+</tr>
+
+</table>
+
+<div class="mt-4">
+
+<a
+href="{{ url_for('upload.report', upload_id=upload.id) }}"
+class="btn btn-success">
+
+Download PDF Report
+
+</a>
+
+<a
+href="{{ url_for('upload.upload_page') }}"
+class="btn btn-primary">
+
+Upload Another File
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

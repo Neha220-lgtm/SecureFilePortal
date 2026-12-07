@@ -1,0 +1,48 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+*.secrets
+*.pem
+*.key
+
+# Python Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python Caches & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Application Uploads, Reports & Quarantine Data
+uploads/*
+!uploads/.gitkeep
+quarantine/*
+!quarantine/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# SQLite Databases & Backups
+*.db
+*.db.*
+*.sqlite
+*.sqlite3
+database.db
+database.db.*
+
+# Large Local Media / Root PDF Artifacts (not needed for deployment)
+*.mp4
+/*.pdf
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

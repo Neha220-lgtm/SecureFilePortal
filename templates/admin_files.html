@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <h1 class="mb-3">
+        📂 File Management
+    </h1>
+
+    <p class="text-muted mb-4">
+        View every uploaded file in the system.
+    </p>
+
+    <div class="card shadow">
+
+        <div class="card-header">
+
+            <div class="mb-4">
+
+    <a href="{{ url_for('admin_files.files') }}"
+       class="btn btn-dark me-2">
+        📁 All Files
+    </a>
+
+    <a href="{{ url_for('admin_files.files', filter='safe') }}"
+       class="btn btn-success me-2">
+        🛡 Safe Files
+    </a>
+
+    <a href="{{ url_for('admin_files.files', filter='suspicious') }}"
+       class="btn btn-danger">
+        ⚠ Suspicious Files
+    </a>
+    <div class="row mt-3 mb-3">
+
+    <div class="col-md-6">
+
+        <form method="GET"
+              action="{{ url_for('admin_files.files') }}">
+
+            <input
+                type="hidden"
+                name="filter"
+                value="{{ filter_type }}">
+
+            <div class="input-group">
+
+                <input
+                    type="text"
+                    class="form-control"
+                    name="search"
+                    placeholder="Search by filename..."
+                    value="{{ search }}">
+
+                <button
+                    class="btn btn-primary"
+                    type="submit">
+
+                    <i class="bi bi-search"></i>
+                    Search
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</div>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>User ID</th>
+                        <th>Filename</th>
+                        <th>Risk</th>
+                        <th>Status</th>
+                        <th>Uploaded</th>
+                        <th>View File</th>
+                        <th>Report</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for upload in uploads %}
+
+                    <tr>
+
+                        <td>{{ upload.id }}</td>
+
+                        <td>{{ upload.user_id }}</td>
+
+                        <td>{{ upload.original_filename }}</td>
+
+                        <td>
+
+                            {% if upload.risk_level == "Safe" %}
+
+                                <span class="badge bg-success">
+                                    Safe
+                                </span>
+
+                            {% elif upload.risk_level == "Suspicious" %}
+
+                                <span class="badge bg-danger">
+                                    Suspicious
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+                                    {{ upload.risk_level }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ upload.status }}</td>
+
+                        <td>
+
+                            {{ upload.upload_time.strftime("%d-%m-%Y %H:%M") }}
+
+                        </td>
+
+                        <td>
+
+    <a
+        class="btn btn-info btn-sm"
+        href="{{ url_for('admin_files.view_file', file_id=upload.id) }}"
+        target="_blank">
+
+        View File
+
+    </a>
+
+</td>
+
+<td>
+
+    <a
+        class="btn btn-primary btn-sm"
+        href="{{ url_for('upload.analysis', upload_id=upload.id) }}">
+
+        Report
+
+    </a>
+
+</td>
+
+<td>
+
+    <a
+        href="{{ url_for('admin_files.delete_file', file_id=upload.id) }}"
+        class="btn btn-danger btn-sm"
+        onclick="return confirm('Delete this file permanently?')">
+
+        Delete
+
+    </a>
+
+</td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

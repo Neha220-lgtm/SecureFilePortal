@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">
+
+        Quarantined Files
+
+    </h2>
+
+    {% if files %}
+
+    <div class="card shadow border-0">
+
+        <div class="card-body">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Original File</th>
+                        <th>Reason</th>
+                        <th>Quarantined At</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for item in files %}
+
+                    <tr>
+
+                        <td>{{ item.id }}</td>
+
+                        <td>{{ item.upload.original_filename }}</td>
+
+                        <td>
+
+                            <span class="badge bg-danger">
+
+                                {{ item.reason }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ item.quarantined_at.strftime("%d-%m-%Y %H:%M") }}
+
+                        </td>
+                        <td>
+
+    <a href="{{ url_for('quarantine.view_quarantine', quarantine_id=item.id) }}"
+       class="btn btn-primary btn-sm">
+
+        View
+
+    </a>
+
+</td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-success">
+
+        🎉 No quarantined files found.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

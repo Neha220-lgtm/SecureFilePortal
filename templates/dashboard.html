@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Welcome -->
+
+    <div class="mb-4">
+
+        <h2>
+            Welcome,
+            {{ user.full_name }} 👋
+        </h2>
+
+        <p class="text-muted">
+
+            Username :
+            <strong>{{ user.username }}</strong>
+
+            <br>
+
+            Role :
+            <strong>{{ user.role }}</strong>
+
+            <br>
+
+            Member Since :
+            <strong>{{ user.created_at.strftime('%d %B %Y') }}</strong>
+
+        </p>
+
+    </div>
+
+    <!-- Statistics Cards -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- Total Files -->
+
+        <div class="col-md-4">
+
+            <a href="{{ url_for('admin_files.files') }}"
+               class="text-decoration-none text-dark">
+
+                <div class="card shadow border-0 stats-card h-100">
+
+                    <div class="card-body text-center">
+
+                        <h5 class="text-warning">
+
+                            📁 Total Files
+
+                        </h5>
+
+                        <h1 class="display-5 fw-bold">
+
+                            {{ total_files }}
+
+                        </h1>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- Safe Files -->
+
+        <div class="col-md-4">
+
+            <a href="{{ url_for('admin_files.files', filter='safe') }}"
+               class="text-decoration-none">
+
+                <div class="card shadow border-0 stats-card h-100">
+
+                    <div class="card-body text-center">
+
+                        <h5 class="text-success">
+
+                            🛡 Safe Files
+
+                        </h5>
+
+                        <h1 class="display-5 fw-bold text-success">
+
+                            {{ safe_files }}
+
+                        </h1>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- Suspicious Files -->
+
+        <div class="col-md-4">
+
+            <a href="{{ url_for('admin_files.files', filter='suspicious') }}"
+               class="text-decoration-none">
+
+                <div class="card shadow border-0 stats-card h-100">
+
+                    <div class="card-body text-center">
+
+                        <h5 class="text-danger">
+
+                            ⚠ Suspicious Files
+
+                        </h5>
+
+                        <h1 class="display-5 fw-bold text-danger">
+
+                            {{ suspicious_files }}
+
+                        </h1>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+    <!-- Bottom Section -->
+
+<div class="row g-4">
+
+    <!-- Recent Activity -->
+
+    <div class="col-lg-6">
+
+        <div class="card shadow h-100">
+
+            <div class="card-header bg-dark text-white">
+
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history"></i>
+                    Recent Activity
+                </h5>
+
+            </div>
+
+            <div class="card-body dashboard-table">
+
+                <table class="table table-hover">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Action</th>
+                            <th>Description</th>
+                            <th>Time</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for activity in recent_activity %}
+
+                        <tr>
+
+                            <td>{{ activity.action }}</td>
+
+                            <td>{{ activity.description }}</td>
+
+                            <td>{{ activity.timestamp.strftime("%d-%m-%Y %H:%M") }}</td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Uploads -->
+
+    <div class="col-lg-6">
+
+        <div class="card shadow h-100">
+
+            <div class="card-header bg-primary text-white">
+
+                <h5 class="mb-0">
+                    <i class="bi bi-upload"></i>
+                    Recent Uploads
+                </h5>
+
+            </div>
+
+            <div class="card-body dashboard-table">
+
+                <table class="table table-hover">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Filename</th>
+                            <th>Status</th>
+                            <th>Risk</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for file in recent_uploads %}
+
+                        <tr>
+
+                            <td>{{ file.original_filename }}</td>
+
+                            <td>{{ file.status }}</td>
+
+                            <td>
+
+                                {% if file.risk_level == "Safe" %}
+
+                                    <span class="badge bg-success">
+                                        Safe
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+                                        Suspicious
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<br>
+
+<!-- File Statistics -->
+
+<div class="row">
+
+    <div class="col-lg-12">
+
+        <div class="card shadow border-0">
+
+            <div class="card-header bg-info text-white">
+
+                <h5 class="mb-0">
+
+                    📊 Security Overview
+
+                </h5>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row align-items-center">
+
+                    <div class="col-md-5 text-center">
+
+                        <canvas id="fileChart"
+                                style="max-height:320px;">
+                        </canvas>
+
+                    </div>
+
+                    <div class="col-md-7">
+
+                        <h4 class="text-success">
+
+                            🛡 Safe Files :
+                            {{ safe_files }}
+
+                        </h4>
+
+                        <hr>
+
+                        <h4 class="text-danger">
+
+                            ⚠ Suspicious Files :
+                            {{ suspicious_files }}
+
+                        </h4>
+
+                        <hr>
+
+                        <h4>
+
+                            📁 Total Files :
+                            {{ total_files }}
+
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const ctx = document.getElementById("fileChart");
+
+    new Chart(ctx, {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+
+                "Safe Files",
+
+                "Suspicious Files"
+
+            ],
+
+            datasets: [{
+
+                data: [
+
+                    {{ safe_files }},
+
+                    {{ suspicious_files }}
+
+                ],
+
+                backgroundColor: [
+
+                    "#198754",
+
+                    "#dc3545"
+
+                ],
+
+                borderWidth: 2
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                }
+
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+</div>
+
+{% endblock %}
+
+    
+
+
