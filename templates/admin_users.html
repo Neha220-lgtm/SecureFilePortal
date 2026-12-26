@@ -4,9 +4,18 @@
 
 <div class="container-fluid">
 
-    <div class="mb-4">
-        <h1>👥 User Management</h1>
-        <p class="text-muted">View and manage all registered users, roles, and authentication providers.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1>👥 User Management</h1>
+            <p class="text-muted mb-0">
+                View and manage registered users. Administrator access is controlled exclusively via the <code>ADMIN_EMAILS</code> allowlist.
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-person-gear me-1"></i> Admin Dashboard
+            </a>
+        </div>
     </div>
 
     <div class="card shadow">
@@ -33,6 +42,7 @@
 
                     <tbody>
                     {% for user in users %}
+                        {% set is_allowlisted = user.role == "Admin" and user.google_id and (user.email | lower) in admin_emails %}
                         <tr>
                             <td>{{ user.id }}</td>
                             <td><strong>{{ user.full_name }}</strong></td>
@@ -55,8 +65,8 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if user.role == "Admin" %}
-                                    <span class="badge bg-danger">Admin</span>
+                                {% if is_allowlisted %}
+                                    <span class="badge bg-danger">Admin (Allowlist)</span>
                                 {% else %}
                                     <span class="badge bg-secondary">User</span>
                                 {% endif %}
@@ -65,25 +75,16 @@
                                 {{ user.created_at.strftime("%d-%m-%Y") if user.created_at else "N/A" }}
                             </td>
                             <td>
-                                {% if user.id != current_user.id %}
-                                    {% if user.role == "User" %}
-                                        <a href="{{ url_for('admin_users.promote', user_id=user.id) }}"
-                                           class="btn btn-success btn-sm me-1">
-                                            Promote
-                                        </a>
-                                    {% else %}
-                                        <a href="{{ url_for('admin_users.demote', user_id=user.id) }}"
-                                           class="btn btn-warning btn-sm me-1">
-                                            Demote
-                                        </a>
-                                    {% endif %}
+                                {% if user.id != current_user.id and (user.email | lower) not in admin_emails %}
                                     <a href="{{ url_for('admin_users.delete', user_id=user.id) }}"
                                        class="btn btn-danger btn-sm"
                                        onclick="return confirm('Are you sure you want to delete this user? All associated uploads and activities will be deleted.');">
                                         Delete
                                     </a>
-                                {% else %}
+                                {% elif user.id == current_user.id %}
                                     <span class="badge bg-primary">You</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark border">Protected Admin</span>
                                 {% endif %}
                             </td>
                         </tr>

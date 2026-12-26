@@ -1,7 +1,7 @@
 def test_public_login_shows_only_google_signin(client):
     """
-    Public login page must show Continue with Google as the only authentication method
-    and must not expose password registration, forgot password, or email verification links.
+    Single public login page must show Continue with Google as the sole authentication method
+    and must not expose password login, admin login links, registration, or forgot password.
     """
     response = client.get("/login")
     assert response.status_code == 200
@@ -12,12 +12,14 @@ def test_public_login_shows_only_google_signin(client):
     assert "Forgot password" not in html
     assert "Create Account" not in html
     assert "Resend email verification" not in html
+    assert "Admin Sign In" not in html
+    assert "/admin/login" not in html
     assert 'type="password"' not in html
 
 
-def test_home_page_uses_google_signin(client):
+def test_home_page_uses_google_signin_only(client):
     """
-    Public home page must link to Google Sign-In and not to /register.
+    Public home page must link to Google Sign-In and not to /register or /admin/login.
     """
     response = client.get("/")
     assert response.status_code == 200
@@ -26,13 +28,15 @@ def test_home_page_uses_google_signin(client):
     assert "Continue with Google" in html
     assert "/login/google" in html
     assert "/register" not in html
+    assert "/admin/login" not in html
 
 
-def test_removed_email_password_routes_return_404(client):
+def test_removed_password_and_admin_login_routes_return_404(client):
     """
-    Public registration, email verification, and password reset endpoints must be removed.
+    Separate admin login, registration, email verification, and password reset endpoints must be removed.
     """
     for removed_path in [
+        "/admin/login",
         "/register",
         "/forgot-password",
         "/resend-verification",
@@ -51,34 +55,13 @@ def test_public_login_rejects_post_requests(client):
     assert res.status_code == 405
 
 
-def test_admin_login_allows_admin_and_blocks_regular_users(client, test_user, admin_user):
+def test_api_password_login_is_disabled(client):
     """
-    Dedicated /admin/login allows existing Admin accounts with valid passwords,
-    while rejecting wrong passwords and non-Admin accounts.
+    Password-based authentication via /api/login must be disabled.
     """
-    # 1. Non-admin user with valid password -> rejected
-    res_user = client.post("/admin/login", data={
-        "username": "testuser",
-        "password": "Password123!"
-    }, follow_redirects=True)
-    assert res_user.status_code == 200
-    assert b"Invalid administrator credentials" in res_user.data
-
-    # 2. Admin with wrong password -> rejected
-    res_bad = client.post("/admin/login", data={
-        "username": "adminuser",
-        "password": "WrongPassword!"
-    }, follow_redirects=True)
-    assert res_bad.status_code == 200
-    assert b"Invalid administrator credentials" in res_bad.data
-
-    # 3. Admin with valid password -> allowed
-    res_ok = client.post("/admin/login", data={
-        "username": "adminuser",
-        "password": "AdminPass123!"
-    }, follow_redirects=True)
-    assert res_ok.status_code == 200
-    assert b"Admin" in res_ok.data
+    res = client.post("/api/login", json={"username": "adminuser", "password": "anything"})
+    assert res.status_code == 403
+    assert "disabled" in res.get_json()["message"].lower()
 
 
 def test_health_endpoint(client):

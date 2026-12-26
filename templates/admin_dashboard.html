@@ -4,18 +4,26 @@
 
 <div class="container-fluid">
 
-    <div class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
 
-        <h1>
-            👨‍💼 Admin Dashboard
-        </h1>
+        <div>
+            <h1>
+                👨‍💼 Admin Dashboard
+            </h1>
 
-        <p class="text-muted">
-            Welcome,
-            <strong>{{ current_user.full_name }}</strong>
-            <br>
-            Manage users, uploads and security reports.
-        </p>
+            <p class="text-muted mb-0">
+                Welcome,
+                <strong>{{ current_user.full_name }}</strong>
+                <br>
+                Manage users, uploads and security reports.
+            </p>
+        </div>
+
+        <div>
+            <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline-primary">
+                <i class="bi bi-speedometer2 me-1"></i> Switch to User Dashboard
+            </a>
+        </div>
 
     </div>
 

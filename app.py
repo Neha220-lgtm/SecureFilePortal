@@ -1,10 +1,12 @@
 import os
 from flask import Flask, jsonify
+from flask_login import current_user
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 from extensions import db, login_manager, jwt, csrf, limiter, oauth
 from migrate_db import run_database_migration
+from utils.security import is_admin_user
 
 
 def _validate_production_config(app):
@@ -92,6 +94,13 @@ def create_app(config_class=Config):
             return db.session.get(User, int(user_id))
         except (TypeError, ValueError):
             return None
+
+    @app.context_processor
+    def inject_auth_context():
+        return {
+            "is_admin": is_admin_user(current_user),
+            "admin_emails": app.config.get("ADMIN_EMAILS", frozenset())
+        }
 
     # Health check endpoint for PaaS / uptime monitors
     @app.route("/health")

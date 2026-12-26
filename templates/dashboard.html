@@ -6,29 +6,39 @@
 
     <!-- Welcome -->
 
-    <div class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
 
-        <h2>
-            Welcome,
-            {{ user.full_name }} 👋
-        </h2>
+        <div>
+            <h2>
+                Welcome,
+                {{ user.full_name }} 👋
+            </h2>
 
-        <p class="text-muted">
+            <p class="text-muted mb-0">
 
-            Username :
-            <strong>{{ user.username }}</strong>
+                Username :
+                <strong>{{ user.username }}</strong>
 
-            <br>
+                <br>
 
-            Role :
-            <strong>{{ user.role }}</strong>
+                Role :
+                <strong>{{ "Admin" if is_admin else "User" }}</strong>
 
-            <br>
+                <br>
 
-            Member Since :
-            <strong>{{ user.created_at.strftime('%d %B %Y') }}</strong>
+                Member Since :
+                <strong>{{ user.created_at.strftime('%d %B %Y') }}</strong>
 
-        </p>
+            </p>
+        </div>
+
+        {% if is_admin %}
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark">
+                <i class="bi bi-person-gear me-1"></i> Switch to Admin Dashboard
+            </a>
+        </div>
+        {% endif %}
 
     </div>
 
@@ -40,7 +50,7 @@
 
         <div class="col-md-4">
 
-            <a href="{{ url_for('admin_files.files') }}"
+            <a href="{{ url_for('admin_files.files') if is_admin else url_for('history.history') }}"
                class="text-decoration-none text-dark">
 
                 <div class="card shadow border-0 stats-card h-100">
@@ -71,7 +81,7 @@
 
         <div class="col-md-4">
 
-            <a href="{{ url_for('admin_files.files', filter='safe') }}"
+            <a href="{{ url_for('admin_files.files', filter='safe') if is_admin else url_for('history.history') }}"
                class="text-decoration-none">
 
                 <div class="card shadow border-0 stats-card h-100">
@@ -102,7 +112,7 @@
 
         <div class="col-md-4">
 
-            <a href="{{ url_for('admin_files.files', filter='suspicious') }}"
+            <a href="{{ url_for('admin_files.files', filter='suspicious') if is_admin else url_for('history.history') }}"
                class="text-decoration-none">
 
                 <div class="card shadow border-0 stats-card h-100">

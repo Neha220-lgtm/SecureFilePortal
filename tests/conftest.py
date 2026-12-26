@@ -23,6 +23,7 @@ class TestConfig:
     GOOGLE_CLIENT_SECRET = "test-google-client-secret"
     GOOGLE_DISCOVERY_URL = "https://accounts.google.com/.well-known/openid-configuration"
     APP_BASE_URL = "http://localhost:5000"
+    ADMIN_EMAILS = frozenset({"admin@example.com"})
     VT_API_KEY = ""
     MAX_CONTENT_LENGTH = 20 * 1024 * 1024
     MAX_TOTAL_STORAGE_BYTES = 500 * 1024 * 1024
@@ -74,16 +75,37 @@ def test_user(app):
 
 
 @pytest.fixture
+def google_user(app):
+    with app.app_context():
+        user = User(
+            full_name="Google Regular User",
+            username="googleuser",
+            email="googleuser@example.com",
+            password_hash=None,
+            role="User",
+            is_verified=True,
+            google_id="google-regular-sub-001",
+            auth_provider="google"
+        )
+        _db.session.add(user)
+        _db.session.commit()
+        _db.session.refresh(user)
+        _db.session.expunge(user)
+        return user
+
+
+@pytest.fixture
 def admin_user(app):
     with app.app_context():
         user = User(
             full_name="Admin User",
             username="adminuser",
             email="admin@example.com",
-            password_hash=generate_password_hash("AdminPass123!"),
+            password_hash=None,
             role="Admin",
             is_verified=True,
-            auth_provider="local"
+            google_id="google-admin-sub-001",
+            auth_provider="google"
         )
         _db.session.add(user)
         _db.session.commit()

@@ -24,6 +24,7 @@ from services.malware_service import MalwareService
 from services.activity_service import ActivityService
 from services.virustotal_service import VirusTotalService
 from utils.report_generator import ReportGenerator
+from utils.security import is_admin_user
 
 
 upload_bp = Blueprint(
@@ -160,7 +161,7 @@ def analysis(upload_id):
         flash("Upload record not found.", "warning")
         return redirect(url_for("dashboard.dashboard"))
 
-    if upload.user_id != current_user.id and current_user.role != "Admin":
+    if upload.user_id != current_user.id and not is_admin_user(current_user):
         flash("Unauthorized access.", "danger")
         return redirect(url_for("dashboard.dashboard"))
 
@@ -178,7 +179,7 @@ def report(upload_id):
         flash("Upload record not found.", "warning")
         return redirect(url_for("dashboard.dashboard"))
 
-    if upload.user_id != current_user.id and current_user.role != "Admin":
+    if upload.user_id != current_user.id and not is_admin_user(current_user):
         flash("Unauthorized access.", "danger")
         return redirect(url_for("dashboard.dashboard"))
 
@@ -196,7 +197,7 @@ def download_report(upload_id):
         flash("Upload record not found.", "warning")
         return redirect(url_for("dashboard.dashboard"))
 
-    if upload.user_id != current_user.id and current_user.role != "Admin":
+    if upload.user_id != current_user.id and not is_admin_user(current_user):
         flash("Unauthorized access.", "danger")
         return redirect(url_for("dashboard.dashboard"))
 

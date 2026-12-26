@@ -9,12 +9,12 @@ from flask import (
     send_file,
     make_response
 )
-from flask_login import login_required, current_user
 
 from extensions import db
 from models.upload_model import Upload
 from models.quarantine_model import Quarantine
 from services.upload_service import UploadService
+from utils.security import admin_required
 
 admin_files_bp = Blueprint(
     "admin_files",
@@ -23,11 +23,8 @@ admin_files_bp = Blueprint(
 
 
 @admin_files_bp.route("/admin/files")
-@login_required
+@admin_required
 def files():
-    if current_user.role != "Admin":
-        return "Access Denied", 403
-
     filter_type = request.args.get("filter", "all")
     search = request.args.get("search", "").strip()
 
@@ -58,11 +55,8 @@ def files():
 
 
 @admin_files_bp.route("/admin/files/view/<int:file_id>")
-@login_required
+@admin_required
 def view_file(file_id):
-    if current_user.role != "Admin":
-        return "Access Denied", 403
-
     file = db.get_or_404(Upload, file_id)
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
@@ -94,19 +88,14 @@ def view_file(file_id):
 
 
 @admin_files_bp.route("/admin/files/delete/<int:file_id>")
-@login_required
+@admin_required
 def delete_file(file_id):
-    if current_user.role != "Admin":
-        return "Access Denied", 403
-
     file = db.get_or_404(Upload, file_id)
 
-    # Delete quarantine record first (if any)
     quarantine = Quarantine.query.filter_by(upload_id=file.id).first()
     if quarantine:
         db.session.delete(quarantine)
 
-    # Delete physical file safely
     upload_path = UploadService.safe_resolve_path(
         current_app.config["UPLOAD_FOLDER"],
         file.stored_filename
@@ -121,7 +110,6 @@ def delete_file(file_id):
     elif quarantine_path and os.path.exists(quarantine_path):
         os.remove(quarantine_path)
 
-    # Delete upload record
     db.session.delete(file)
     db.session.commit()
 

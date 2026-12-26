@@ -14,6 +14,14 @@ def _normalize_database_url(url: str) -> str:
     return url
 
 
+def parse_admin_emails(raw_value: str) -> frozenset:
+    return frozenset(
+        email.strip().lower()
+        for email in (raw_value or "").split(",")
+        if email.strip()
+    )
+
+
 class Config:
     # -----------------------------
     # Flask Environment & Secrets
@@ -27,6 +35,11 @@ class Config:
 
     APP_BASE_URL = os.environ.get("APP_BASE_URL", "http://localhost:5000").rstrip("/")
     PREFERRED_URL_SCHEME = "https" if IS_PRODUCTION else "http"
+
+    # -----------------------------
+    # Administrator Allowlist (Google Verified Emails)
+    # -----------------------------
+    ADMIN_EMAILS = parse_admin_emails(os.environ.get("ADMIN_EMAILS", ""))
 
     # -----------------------------
     # Persistent Data & Storage Paths

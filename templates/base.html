@@ -67,45 +67,29 @@
             Quarantine
         </a>
 
+        {% if is_admin %}
         <hr>
 
-{% if current_user.is_authenticated and current_user.role == "Admin" %}
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+            <i class="bi bi-person-gear"></i>
+            Admin Panel
+        </a>
 
-<a href="{{ url_for('admin.dashboard') }}"
-   class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+        <a href="{{ url_for('admin_users.users') }}"
+           class="{% if request.endpoint == 'admin_users.users' %}active{% endif %}">
+            <i class="bi bi-people"></i>
+            User Management
+        </a>
 
-    <i class="bi bi-person-gear"></i>
+        <a href="{{ url_for('admin_files.files') }}"
+           class="{% if request.endpoint == 'admin_files.files' %}active{% endif %}">
+            <i class="bi bi-folder2-open"></i>
+            File Management
+        </a>
+        {% endif %}
 
-    Admin Panel
-
-</a>
-
-{% endif %}
-
-{% if current_user.is_authenticated and current_user.role == "Admin" %}
-
-<a href="{{ url_for('admin_users.users') }}"
-   class="{% if request.endpoint == 'admin_users.users' %}active{% endif %}">
-
-    <i class="bi bi-people"></i>
-
-    User Management
-
-</a>
-{% endif %}
-
-{% if current_user.is_authenticated and current_user.role == "Admin" %}
-
-<a href="{{ url_for('admin_files.files') }}"
-   class="{% if request.endpoint == 'admin_files.files' %}active{% endif %}">
-
-    <i class="bi bi-folder2-open"></i>
-
-    File Management
-
-</a>
-
-{% endif %}
+        <hr>
 
 
 
